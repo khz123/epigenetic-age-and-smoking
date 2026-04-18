@@ -1,0 +1,130 @@
+---
+title: "Epigenetic Aging and Smoking"
+author: "Kelly Zhu"
+date: "Spring 2026"
+output: 
+  pdf_document:
+    fig_caption: true
+header-includes:
+  - \usepackage{float}
+  - \usepackage{placeins}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE)
+
+# libraries
+library(tidyverse)
+library(gtsummary)
+
+# load and set up
+here::i_am("FinalProject/report.Rmd")
+
+load(here::here("FinalProject/Data/clock_preds.RData"))
+load(here::here("FinalProject/Data/pred_results.RData"))
+
+names(results)[names(results) == "gender:ch1"] <- "gender"
+names(results)[names(results) == "smoking (0, 1 and 2, which represent never, former and current smokers):ch1"] <- "smoking_status"
+
+```
+
+## **Introduction**
+
+DNA methylation patterns are sensitive to environmental exposures, with smoking being one of the most well-characterized drivers of epigenome-wide change. Epigenetic clocks leverage these methylation patterns to estimate biological age, and deviations between predicted and chronological age — epigenetic age acceleration (EAA) — have been linked to smoking-related disease outcomes. Whether smoking systematically accelerates epigenetic aging, and whether that acceleration is reversible upon cessation, remains incompletely understood.
+
+Tsaprouni et al. (2014) used the GSE50660 dataset to identify 15 loci where smoking reduced DNA methylation in peripheral blood, with partial reversal observed following cessation. The present study extends this work by applying six epigenetic clocks to the same dataset to determine whether smoking accelerates epigenetic aging.
+
+Specifically, this study examines whether smoking is associated with epigenetic age acceleration, and whether that acceleration varies by smoking intensity or cessation status. Secondary objectives include identifying which epigenetic clock best predicts chronological age in this sample, characterizing potential sex differences in smoking-related EAA, and assessing whether epigenetic age acceleration shows evidence of reversibility following smoking cessation.
+
+## **Methods**
+
+The omics data consist of DNA methylation beta values across 482,739 CpG sites measured from whole blood using the Illumina 450K BeadChip array from 464 patients. The primary phenotype variables of interest are smoking status and age. Smoking status was categorized as never- (n=179, 38.6%), former- (n=263, 56.7%), or current-smoker (n=22, 4.7%). Age ranged from 38 to 67 years with a mean of 55.4 years (SD=6.66). Sex was also available in the dataset, with 137 (29.5%) females and 327 (70.5%) males. There was no significant difference in age or proportion by gender between smoking status groups (p \> 0.05; see Table 1).
+
+Beta values across the 482,739 CpG sites were used as input to estimate epigenetic age for each participant using six epigenetic clocks implemented in the methylclock R package: Best Linear Unbiased Prediction (BLUP), Elastic Net (EN), Hannum, Horvath, Levine, and Horvath’s Skin and Blood (skinHorvath). Probe coverage was inspected prior to age estimation; given the large number of sites in the dataset, all clocks achieved at least 99% coverage.
+
+Clock performance was evaluated by comparing predicted epigenetic age to chronological age using Pearson correlation, Mean Absolute Error (MAE), and mean error (bias; Table 2). All six clocks demonstrated strong predictive performance . BLUP and ENachieved the highest correlation (r = 0.93), while Levine’s clock hadthe lowest (r = 0.75). In terms of systematic error, BLUP had the lowest MAE and Horvath’s clock had the lowest bias; Hannum’s clock performed most poorly on both metrics, consistent with it incorporating the fewest probes of any clock assessed. BLUP, EN, and Hannum’s clock tended to overestimate epiegenetic age relative to chronological age, whereas Levine’s and skinHorvath tended to underestimate it. Horvath’s clock showed age-dependent directionality, underestimating age in younger participants, and over-estimating in older participants (Figure 1). The strong agreement between BLUP and EN was expected, as both were designed to maximize bias and optimize predictive accuracy.
+
+Given the near-identical performance of BLUP and EN, only BLUP was carried forward to avoid redundancy. Hannum’s clock was excluded from subsequent analyses due to its comparatively poor performance. The four remaining clocks — BLUP, Horvath, Levine, and skinHorvath — were used in all downstream analyses. Epigenetic age acceleration (EAA) was calculated for each participant as the residual from regressing predicted epigenetic age on chronological age. Residual-based EAA was preferred over the simple difference between epigenetic and chronological age because epigenetic clocks are known to have reduced accuracy at the extremes of the age distribution. To maximize statistical power for the primary analysis, former and current smokers were combined into a single “ever smoker” group (n = 285), which was compared to never smokers (n = 179). Linear regression was used to test whether EAA differed by smoking group, adjusting for sex and cell-type proportions. A linear trend test was conducted across the three ordered smoking categories (never, former, current) to evaluate whether EAA follows a dose-response pattern with cumulative smoking exposure. To assess whether epigenetic aging is reversible upon smoking cessation, EAA was compared between never and former smokers. If cessation partially restores normal epigenetic aging rates, former smokers would be expected to show significantly lower age acceleration than current smokers and values approaching those of never-smokers. Sex-stratified analyses were conducted to explore potential sex-specific effects.
+
+Using Levine’s clock, which showed the strongest associations with smoking, EAA was regressed on methylation beta values at each CpG site individual to generate site-level p-values. P-values were adjusted using the Benjamini-Hochberg (BH) method to control false discovery rate. CpGs with adjusted p-values \< 0.05 and absolute $\beta$-values \> 0.2 were considered significant, with those showing positive $\beta$-values categorized as "accelerating" and negative $\beta$-values as "decelerating."
+
+## **Results**
+
+Smoking was associated with epigenetic age acceleration (EAA), though magnitude and significance varied considerably across clocks. Having ever smoked was associated with about a 0.5-year increase in EAA using the skinHorvath clock and a 2-year increase in Levine’s clock (p = 0.047 and p \< 0.001, respectively), while no significant associations were found using Horvath’s or BLUP clocks.
+
+When examined by smoking status, findings were again clock dependent. For skinHorvath, former smokers showed a 0.6-year increase in EAA (p = 0.020), while current smoking was not significantly associated. Levine’s clock detected significant associations for both groups: former smokers showed a 2-year increase (p \< 0.001) and current smokers a 2.5-year increase in EAA (p = 0.015). Horvath’s clock showed a non-significant trend in the opposite direction, with former and current smokers showing decreases of 0.1 and 0.8 years, respectively, suggesting this clock may not capture smoking-relevant aging processes.
+
+Sex-stratified analyses revealed no significant associations in women, though this may reflect limited statistical power given the smaller female sample. In men, associations were stronger and more consistent. Using skinHorvath, former smokers showed a 0.8-year increase in EAA (p = 0.006). Levine’s clock again showed the largest effects: former and current smokers were associated with increases of 2.7 and 2.6 years, respectively (p \< 0.001 and p = 0.039). Notably, the differences in EAA between former and current smokers diminished when restricted to men, suggesting that any recovery of epigenetic age following cessation may be less pronounced in this group, though this warrants cautious interpretation given the unequal sample composition.
+
+Annotation of the 20 most significantly associated CpGs revealed genes spanning oxidative stress defense (SLC7A11, TALDO1), immune remodeling (CD5, CRTAM), coagulation (F5), and circadian disruption (CSNK1E).Collectively, these pathways reflect the well-documented multi-system damage caused by smoking. SLC7A11 and TALDO1 are two compelling hits because both protect cells against oxidative damage, and their dysregulation under the chronic oxidative burden of smoking could contribute to downstream pathology, including lung cancer risk (Ji et al., 2018).
+
+## **Conclusion**
+
+Taken together, these findings suggest that smoking-related epigenetic aging is real but highly dependent on which biological processes a given clock was designed to capture. Clocks trained for precision in age prediction like BLUP have less variability in EAA and thus may struggle to capture biologically meaningful or disease-relevant aging processes. On the other hand, the consistent performance of Levine's clock — a clock built to reflect morbidity and mortality-related age rather than chronological age — points to smoking having a greater impact on health-relevant aging than on global epigenetic turnover. This is biologically plausible: smoking drives widespread but heterogeneous methylation changes across the genome, encompassing both hyper- and hypo-methylation across diverse pathways including inflammation, vascular function, and neural regulation. It follows that its association with EAA would be strongest in clocks whose probes overlap with smoking-sensitive biology. The CpG-level findings support this interpretation, grounding the clock-level associations in specific, mechanistically coherent pathways. Future work with larger, sex-balanced samples and more current smokers would improve power to detect sex differences and better characterize the epigenetic trajectory following cessation.
+
+\newpage
+
+## Appendix - Tables and Figures
+
+#### **Table 1.** Patient Characteristics
+
+```{r table1, fig.align='center', fig.show='hold', out.width="80%"}
+
+knitr::include_graphics(here::here("FinalProject/Output/pngs/demo_table.png"))
+
+```
+
+
+**Table 2**. Clock Performance Metrics
+
+```{r fig1, fig.align='center', fig.show='hold', out.width="80%"}
+
+knitr::include_graphics(here::here("FinalProject/Output/pngs/final_table.png"))
+```
+
+\newpage
+
+#### **Figure 1.** **Scatterplots of DNA methylation age estimated by six epigenetic clocks.** 
+
+Predictions for Best Linear Unbiased Prediction [BLUP], Elastic Next [EN], Hannum, Horvath, Levine, and Horvath's Skin and Blood [skinHorvath]) against chronological age. Each panel displays the Pearson correlation coefficient, a line of best fit (blue), and a line of perfect agreement (red, x = y).
+
+```{r cor, fig.align='center', fig.show='hold', out.width="80%"}
+
+knitr::include_graphics(here::here("FinalProject/Output/pngs/cor_plot.png"))
+```
+
+\newpage
+
+#### **Table 3**. Smoking Effect on Age Acceleration
+
+```{r fig.align='center', fig.show='hold', out.width="80%"}
+
+knitr::include_graphics(here::here("FinalProject/Output/pngs/smoking_table.png"))
+```
+
+#### **Table 4.** Smoking Cessation Status on Age Acceleration
+
+```{r fig.align='center', fig.show='hold', out.width="80%"}
+
+knitr::include_graphics(here::here("FinalProject/Output/pngs/group_table.png"))
+```
+
+\newpage
+
+#### **Table 5.** Smoking Effect on Age Acceleration by Sex
+
+```{r fig.align='center', fig.show='hold', out.width="80%"}
+
+knitr::include_graphics(here::here("FinalProject/Output/pngs/sex_table.png"))
+```
+
+\newpage
+
+#### **Figure 2.** **Volcano plot of CpG contributions to Levine's age acceleration clock.** 
+The plot shows the relationship between the coefficients ($\beta$) from the Levine clock model and the -log10 adjusted p-values for each CpG site. CpGs are colored according to their association with either accelerating (red) or decelerating (blue) effects on age acceleration, with non-significant associations shown in gray. The dashed vertical lines at ±0.2 represent the threshold for directionality of the effect, and the dashed horizontal line at -log10(p-value) = 1.3 corresponds to a p-value of 0.05. The top 10 significant CpGs are labeled. Benjamini-Hochberg (BH) correction for multiple testing was applied.
+
+```{r fig.align='center', fig.show='hold', out.width="80%"}
+
+knitr::include_graphics(here::here("FinalProject/Output/pngs/volcano_plot.png"))
+```
+

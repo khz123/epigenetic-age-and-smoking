@@ -12,4 +12,6 @@
 
 ## Data
 
-This project uses DNA methylation data from [GSE50660](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE50660).
+This project uses publically available DNA methylation data from [GSE50660](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE50660).
+
+More about the *methylclock* package can be accessed here: <https://github.com/isglobal-brge/methylclock>.
